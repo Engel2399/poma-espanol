@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POMA Lengua Española</title>
+<meta name="claude:search" content="Aplicación de estudio para la parte de Lengua Española del examen POMA: banco de preguntas de opción múltiple con nivel básico y nivel maestría, simulacros cronometrados, modo práctica, feedback explicado, historial de intentos, banco de errores y guía de reglas. Interfaz azul, blanca y roja tipo simulador de examen o quiz de admisión universitaria.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1220);--card:light-dark(#fff,#131c2e);--ink:light-dark(#0f1a33,#e8edf7);--mut:light-dark(#5a6680,#9aa6bf);--line:light-dark(#dde3ef,#26324a);--blue:#0b3a82;--blue2:light-dark(#e6eefc,#182a4d);--red:#d21f3c;--ok:light-dark(#127a3e,#4fd18a);--okb:light-dark(#e5f6ec,#123222);--bad:light-dark(#c01933,#ff7b8d);--badb:light-dark(#fdeaed,#3a1520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;margin:0 0 .4em}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.blu{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px}
+.logo{font:700 18px Lexend,sans-serif;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo i{width:14px;height:14px;background:var(--red);border-radius:3px;box-shadow:16px 0 0 #fff}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#cfe0ff;padding:10px 12px;border-radius:8px;min-height:44px;font-weight:600}
+nav button[aria-current=true]{background:#ffffff22;color:#fff}
+nav b{background:var(--red);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-left:4px}
+</style>
+<header><div class="wrap"><div class="logo"><i></i><span style="margin-left:18px">POMA · Lengua Española</span></div>
+<nav><button data-act="go" data-v="home" aria-current="true">Inicio</button><button data-act="go" data-v="exam" id="navExam" hidden>Examen en curso</button><button data-act="go" data-v="hist">Historial</button><button data-act="go" data-v="err">Mis errores <b id="errN">0</b></button><button data-act="go" data-v="guide">Guía de reglas</button></nav></div></header>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:26px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{color:#cfe0ff;max-width:46ch}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpis div{background:#ffffff14;border-radius:12px;padding:12px 14px}
+.kpis b{display:block;font:700 30px Lexend,sans-serif}.kpis span{font-size:14px;color:#cfe0ff}
+.setup{color:var(--ink)}
+.setup h2{font-size:22px}
+.lbl{font-weight:700;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.seg,.chips{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chips button{min-height:40px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:10px}
+.chk input{width:20px;height:20px}
+.resume{background:var(--red);color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.resume button{background:#fff;color:var(--red);border:0}
+.mast{padding:28px 0}
+.mast .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.bar{height:8px;background:var(--blue2);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--blue)}
+.tp{display:flex;justify-content:space-between;gap:8px;font-size:15px}.tp small{color:var(--mut)}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+<section id="home">
+<div class="hero"><div class="wrap">
+<div>
+<h1>Practica el español del POMA hasta dominarlo</h1>
+<p>Sinónimos, antónimos, analogías, ortografía, acentuación, gramática y comprensión lectora. Cada respuesta trae su explicación. Incluye un nivel maestría con vocabulario culto, cohesión, vicios del lenguaje y lecturas académicas.</p>
+<div class="kpis"><div><b id="kQ">0</b><span>preguntas en el banco</span></div><div><b id="kE">0</b><span>pruebas realizadas</span></div><div><b id="kA">–</b><span>promedio</span></div><div><b id="kB">–</b><span>mejor resultado</span></div></div>
+</div>
+<div class="card setup">
+<div id="resume"></div>
+<h2>Nueva prueba</h2>
+<div class="lbl">Nivel</div>
+<div class="seg" id="sL"><button data-act="seg" data-k="lvl" data-val="b" aria-pressed="false">Básico (grado)</button><button data-act="seg" data-k="lvl" data-val="m" aria-pressed="false">Maestría</button><button data-act="seg" data-k="lvl" data-val="all" aria-pressed="true">Ambos</button></div>
+<div class="lbl">Modo</div>
+<div class="seg" id="sMode"><button data-act="seg" data-k="mode" data-val="sim" aria-pressed="true">Simulacro · feedback al final</button><button data-act="seg" data-k="mode" data-val="pra" aria-pressed="false">Práctica · feedback inmediato</button></div>
+<div class="lbl">Cantidad de preguntas</div>
+<div class="seg" id="sN"><button data-act="seg" data-k="n" data-val="10" aria-pressed="false">10</button><button data-act="seg" data-k="n" data-val="20" aria-pressed="true">20</button><button data-act="seg" data-k="n" data-val="40" aria-pressed="false">40</button><button data-act="seg" data-k="n" data-val="999" aria-pressed="false">Todas</button></div>
+<div class="lbl">Temas <button class="btn" style="min-height:30px;padding:2px 10px;font-size:13px;margin-left:6px" data-act="allT">Todos / ninguno</button></div>
+<div class="chips" id="sT"></div>
+<label class="chk"><input type="checkbox" id="optTime" checked> Cronómetro (1 min por pregunta, como en el examen)</label>
+<label class="chk"><input type="checkbox" id="optNew" checked> Priorizar preguntas que he visto menos</label>
+<div class="row"><button class="btn pri" data-act="start">Empezar prueba</button><span id="poolInfo" style="color:var(--mut);font-size:15px"></span></div>
+</div>
+</div></div>
+<div class="mast"><div class="wrap"><h2>Tu dominio por tema</h2><p style="color:var(--mut);margin-top:0">Se calcula con todas tus respuestas guardadas en este navegador.</p><div class="grid" id="mast"></div></div></div>
+</section>
+
+<style>
+#exam .wrap{padding-block:20px;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.timer{font:700 20px Lexend,sans-serif;background:var(--blue2);padding:6px 12px;border-radius:10px}
+.timer.low{background:var(--badb);color:var(--bad)}
+.prog{height:6px;background:var(--blue2);border-radius:9px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.tag{display:inline-block;background:var(--blue2);color:var(--blue);font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px}
+:root[data-theme=dark] .tag{color:#9cc0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag{color:#9cc0ff}}
+.qt{font:600 clamp(20px,2.6vw,25px)/1.3 Lexend,sans-serif;margin:12px 0 16px}
+.tag.mtag{background:var(--red);color:#fff!important}
+.psg{border-left:4px solid var(--blue);background:var(--blue2);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0}
+.psg summary{font-weight:700;cursor:pointer;min-height:32px}
+.psg p{margin:.5em 0 0;white-space:pre-line}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);font-size:17px}
+.opt span{flex:none;width:30px;height:30px;border-radius:8px;background:var(--blue2);display:grid;place-items:center;font-weight:700}
+.opt:hover{border-color:var(--blue)}
+.opt.sel{border-color:var(--blue);background:var(--blue2)}.opt.sel span{background:var(--blue);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okb)}.opt.right span{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badb)}.opt.wrong span{background:var(--bad);color:#fff}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px}
+.fb.ok{background:var(--okb)}.fb.bad{background:var(--badb)}
+.fb b{display:block}
+.nav2{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.nav2 .sp{margin-left:auto}
+.side h3{font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.grid2 button{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;position:relative}
+.grid2 .ans{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid2 .cur{outline:3px solid var(--red);outline-offset:1px}
+.grid2 .fl::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:9px;background:var(--red)}
+.grid2 .g-ok{background:var(--ok);color:#fff;border-color:var(--ok)}.grid2 .g-bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.legend{font-size:13px;color:var(--mut);margin-top:10px}
+kbd{font:12px monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:820px){#exam .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="exam" hidden><div class="wrap">
+<div class="card">
+<div class="top"><span id="eInfo" style="font-weight:700"></span><span class="timer" id="eTime">--:--</span></div>
+<div class="prog"><i id="eProg"></i></div>
+<div id="eQ"></div>
+<div class="nav2"><button class="btn" data-act="prev">← Anterior</button><button class="btn" data-act="flag" id="flagBtn">Marcar para revisar</button><button class="btn blu sp" data-act="next" id="nextBtn">Siguiente →</button></div>
+</div>
+<aside class="card side"><h3>Preguntas</h3><div class="grid2" id="eGrid"></div>
+<p class="legend">Azul: respondida · punto rojo: marcada<br>Teclas: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> responder, <kbd>←</kbd><kbd>→</kbd> moverse, <kbd>M</kbd> marcar</p>
+<button class="btn pri" style="width:100%;margin-top:8px" data-act="askFinish">Terminar y corregir</button></aside>
+</div></section>
+
+<style>
+.rhero{background:var(--blue);color:#fff;padding:26px 0}
+.rhero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.ring{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--red) calc(var(--p)*1%),#ffffff26 0)}
+.ring div{width:132px;height:132px;border-radius:50%;background:var(--blue);display:grid;place-items:center;text-align:center}
+.ring b{font:700 42px Lexend,sans-serif;display:block;line-height:1}
+.rhero p{color:#cfe0ff;margin:.2em 0}
+.tbars{display:grid;gap:8px;margin-top:10px}
+.tbars .tp{color:#fff}.tbars .bar{background:#ffffff26}.tbars .bar i{background:#fff}
+.rbody{padding:22px 0}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.rv{border-left:5px solid var(--line);margin-bottom:12px}
+.rv.ok{border-left-color:var(--ok)}.rv.bad{border-left-color:var(--bad)}.rv.skip{border-left-color:var(--mut)}
+.rh{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.rv.ok .rh b{color:var(--ok)}.rv.bad .rh b{color:var(--bad)}
+.rv .qt{font-size:19px;margin:6px 0 10px}
+.rv ul{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.rv li{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font-size:16px}
+.rv li.right{background:var(--okb);border-color:var(--ok)}.rv li.wrong{background:var(--badb);border-color:var(--bad)}
+.rv li small{font-weight:700;margin-left:6px}
+.ex{background:var(--blue2);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+@media(max-width:640px){.rhero .wrap{grid-template-columns:minmax(0,1fr);justify-items:start}}
+</style>
+<section id="res" hidden>
+<div class="rhero"><div class="wrap"><div class="ring" id="rRing"><div><span><b id="rPct"></b>correctas</span></div></div>
+<div><h1 id="rTitle" style="font-size:clamp(28px,4vw,42px)"></h1><p id="rSub"></p><div class="tbars" id="rTopics"></div>
+<div class="row"><button class="btn pri" data-act="retryWrong" id="rRetry">Repetir las falladas</button><button class="btn" data-act="go" data-v="home">Nueva prueba</button></div></div></div></div>
+<div class="rbody"><div class="wrap"><h2>Revisión pregunta por pregunta</h2>
+<div class="filters seg" id="rF"><button data-act="rf" data-val="all" aria-pressed="true">Todas</button><button data-act="rf" data-val="bad" aria-pressed="false">Incorrectas y en blanco</button><button data-act="rf" data-val="ok" aria-pressed="false">Correctas</button><button data-act="rf" data-val="fl" aria-pressed="false">Marcadas</button></div>
+<div id="rList"></div></div></div>
+</section>
+
+<style>
+.pg{padding:26px 0}
+.trend{display:flex;align-items:flex-end;gap:5px;height:120px;border-bottom:1px solid var(--line);margin:10px 0 18px}
+.trend i{flex:1;max-width:36px;background:var(--blue);border-radius:6px 6px 0 0;position:relative}
+.trend i.hi{background:var(--red)}
+.trend i span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:12px;font-style:normal;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);padding:30px;text-align:center;border:2px dashed var(--line);border-radius:14px}
+.elist{display:grid;gap:8px;margin-top:14px}
+.elist div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.elist small{color:var(--mut);display:block}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.gcards h3{font-size:19px;color:var(--blue)}
+:root[data-theme=dark] .gcards h3{color:#9cc0ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gcards h3{color:#9cc0ff}}
+.gcards ul{padding-left:18px;margin:0}.gcards li{margin-bottom:6px}
+.gcards .btn{margin-top:10px}
+dialog{border:0;border-radius:14px;padding:22px;max-width:420px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section id="hist" class="pg" hidden><div class="wrap">
+<div class="top"><h1 style="font-size:clamp(28px,4vw,40px)">Historial de pruebas</h1><button class="btn" data-act="askClear">Borrar historial</button></div>
+<div id="hBody"></div></div></section>
+
+<section id="err" class="pg" hidden><div class="wrap">
+<h1 style="font-size:clamp(28px,4vw,40px)">Mis errores</h1>
+<p style="color:var(--mut);max-width:65ch">Aquí quedan las preguntas que fallaste la última vez que las respondiste. Al acertarlas en una prueba, salen solas de la lista.</p>
+<div id="eBody"></div></div></section>
+
+<section id="guide" class="pg" hidden><div class="wrap">
+<h1 style="font-size:clamp(28px,4vw,40px)">Guía rápida de reglas</h1>
+<p style="color:var(--mut);max-width:65ch">Lo esencial de cada tema del POMA de Lengua Española. Léelo y luego practica solo ese tema.</p>
+<div class="gcards" id="gBody"></div></div></section>
+</main>
+
+<dialog id="dlg"><h3 id="dT"></h3><p id="dM" style="color:var(--mut)"></p><div class="row"><button class="btn" data-act="dNo">Cancelar</button><button class="btn pri" data-act="dYes" id="dY">Aceptar</button></div></dialog>
+
+<script>
+{
+const T={sin:"Sinónimos",ant:"Antónimos",ana:"Analogías",exc:"Término excluido",com:"Completar oraciones",ort:"Ortografía",ac:"Acentuación",pun:"Puntuación",gra:"Gramática",sem:"Vocabulario y semántica",txt:"Comunicación y textos",lec:"Comprensión lectora"};
+const P={
+man:["Los manglares","Los manglares son bosques que crecen en las zonas costeras donde el agua dulce de los ríos se mezcla con el agua salada del mar. Aunque muchas personas los consideran terrenos improductivos, cumplen funciones esenciales: sus raíces retienen el sedimento, protegen las costas de la erosión y amortiguan el impacto de las tormentas. Además, sirven de refugio y criadero para numerosas especies de peces, crustáceos y aves.\nSin embargo, la expansión turística y la tala para obtener carbón han reducido su extensión en muchas partes del Caribe. Por ello, conservarlos no es un lujo ambientalista, sino una necesidad económica y social para las comunidades costeras."],
+abu:["El abuelo Tomás","Cuando el abuelo Tomás perdió la vista, todos pensamos que dejaría de ir al conuco. Pero cada amanecer tomaba su bastón y recorría el camino de memoria, contando los pasos entre el mango viejo y la cerca de alambre. Una mañana lo seguí a escondidas. Lo encontré arrodillado, tocando la tierra con las palmas abiertas, como quien lee una carta.\n—Está seca —murmuró sin voltearse—. Ve por agua, que ya sé que estás ahí."],
+lee:["¿Ya no se lee?","Hay quienes afirman que los jóvenes de hoy no leen. La afirmación es imprecisa: nunca se había leído tanto texto como ahora, entre mensajes, publicaciones y artículos breves. El problema no es la cantidad, sino la profundidad. La lectura fragmentada entrena la atención para saltar de un estímulo a otro, mientras que comprender un texto complejo exige sostenerla durante largo tiempo. Si la escuela quiere formar lectores críticos, no debe prohibir las pantallas, sino enseñar a alternar ambos modos de leer."]};
+// [tema, pregunta, opciones, índice correcto, explicación, pasaje]
+const R=[
+["sin","Sinónimo de EFÍMERO:",["Pasajero","Eterno","Enorme","Frágil"],0,"Efímero es lo que dura poco tiempo, igual que pasajero. «Eterno» es justo lo contrario y «frágil» habla de resistencia, no de duración."],
+["sin","Sinónimo de MITIGAR:",["Aumentar","Aliviar","Ocultar","Provocar"],1,"Mitigar es moderar o suavizar algo duro o doloroso (mitigar el dolor), o sea, aliviarlo. «Aumentar» es su opuesto."],
+["sin","Sinónimo de PERSPICAZ:",["Torpe","Locuaz","Sagaz","Perezoso"],2,"Perspicaz es quien percibe con rapidez lo que otros no ven; sagaz significa lo mismo. «Locuaz» es el que habla mucho."],
+["sin","Sinónimo de INOCUO:",["Inocente","Inofensivo","Ingenuo","Dañino"],1,"Inocuo significa que no hace daño (una sustancia inocua). «Inocente» e «ingenuo» son trampas por su parecido sonoro, pero se refieren a personas sin culpa o sin malicia."],
+["sin","Sinónimo de EXIGUO:",["Escaso","Exacto","Extenso","Abundante"],0,"Exiguo es insuficiente o muy pequeño: un salario exiguo es un salario escaso."],
+["sin","Sinónimo de DILUCIDAR:",["Diluir","Demorar","Confundir","Aclarar"],3,"Dilucidar es explicar o aclarar un asunto. «Diluir» se parece en la forma, pero significa disolver."],
+["sin","Sinónimo de LACÓNICO:",["Triste","Conciso","Lento","Extenso"],1,"Lacónico es breve y de pocas palabras. Conciso expresa lo mismo; «extenso» es su antónimo."],
+["sin","Sinónimo de INCÓLUME:",["Inculto","Herido","Ileso","Incompleto"],2,"Incólume es que sale sin daño de un peligro, es decir, ileso. «Herido» sería el antónimo."],
+["sin","Sinónimo de VEHEMENTE:",["Impetuoso","Sereno","Sincero","Débil"],0,"Vehemente es quien actúa o habla con fuerza y pasión: impetuoso. «Sereno» es lo opuesto."],
+["sin","Sinónimo de OSTENTAR:",["Esconder","Exhibir","Merecer","Sostener"],1,"Ostentar es mostrar algo con orgullo o hacer gala de ello: exhibir. También se usa para cargos: «ostenta el título»."],
+["sin","Sinónimo de ACÉRRIMO:",["Amargo","Indiferente","Intransigente","Ácido"],2,"Acérrimo significa muy firme, tenaz o intransigente (un defensor acérrimo). «Amargo» y «ácido» son trampas por su relación con «acre»."],
+["sin","Sinónimo de PRÓDIGO:",["Tacaño","Derrochador","Sabio","Prudente"],1,"Pródigo es quien gasta sin medida (o da con generosidad). Por eso su sinónimo es derrochador; «tacaño» es su opuesto."],
+["ant","Antónimo de PROLIJO:",["Detallado","Extenso","Conciso","Cuidadoso"],2,"Prolijo es largo, con demasiados detalles. Su contrario es conciso. «Detallado» y «extenso» son casi sinónimos."],
+["ant","Antónimo de DIÁFANO:",["Claro","Opaco","Transparente","Luminoso"],1,"Diáfano es lo que deja pasar la luz o es muy claro. Lo opuesto es opaco. Las demás opciones son sinónimos."],
+["ant","Antónimo de AVARO:",["Generoso","Tacaño","Codicioso","Mezquino"],0,"El avaro acumula y no quiere dar; el generoso da con gusto. Las otras opciones son sinónimos de avaro."],
+["ant","Antónimo de APACIBLE:",["Tranquilo","Amable","Sereno","Turbulento"],3,"Apacible significa tranquilo y sosegado; su contrario es turbulento, que indica agitación."],
+["ant","Antónimo de SOSLAYAR:",["Eludir","Esquivar","Afrontar","Evitar"],2,"Soslayar es esquivar una dificultad. Lo contrario es afrontarla. En antónimos, las opciones que son sinónimos son la trampa más común."],
+["ant","Antónimo de ACATAR:",["Obedecer","Desobedecer","Cumplir","Respetar"],1,"Acatar es aceptar y cumplir una orden o norma. Su opuesto es desobedecer."],
+["ant","Antónimo de TÁCITO:",["Explícito","Implícito","Callado","Sobreentendido"],0,"Tácito es lo que no se dice pero se entiende (un acuerdo tácito). Lo contrario es explícito, lo dicho claramente."],
+["ant","Antónimo de PARSIMONIA:",["Lentitud","Calma","Prisa","Cautela"],2,"Parsimonia es lentitud y calma al actuar. Su opuesto es prisa o rapidez."],
+["ant","Antónimo de HETEROGÉNEO:",["Diverso","Variado","Mixto","Homogéneo"],3,"Heterogéneo significa formado por elementos diferentes; homogéneo, por elementos iguales. Hetero- = distinto; homo- = igual."],
+["ant","Antónimo de EXHAUSTO:",["Agotado","Descansado","Rendido","Débil"],1,"Exhausto es totalmente agotado. Lo contrario es estar descansado o con energía."],
+["ant","Antónimo de SUBLIME:",["Excelso","Elevado","Vulgar","Admirable"],2,"Sublime es lo excelente y de gran altura moral o estética. Su contrario es lo vulgar u ordinario."],
+["ant","Antónimo de ESCASEZ:",["Carencia","Pobreza","Falta","Abundancia"],3,"Escasez es falta de algo; abundancia es tener mucho. Las otras opciones son sinónimos."],
+["ana","LIBRO es a BIBLIOTECA como:",["Pintor es a cuadro","Cuadro es a museo","Hoja es a árbol","Lector es a libro"],1,"Relación: objeto → lugar donde se guarda o exhibe. Los libros se reúnen en la biblioteca y los cuadros en el museo. Mantén siempre el mismo orden de la relación."],
+["ana","MÉDICO es a HOSPITAL como:",["Maestro es a alumno","Juez es a ley","Maestro es a escuela","Chef es a receta"],2,"Relación: profesional → lugar donde trabaja. El médico trabaja en el hospital; el maestro, en la escuela."],
+["ana","FRÍO es a CALOR como:",["Noche es a luna","Oscuridad es a luz","Invierno es a nieve","Hielo es a agua"],1,"Relación de antónimos. Frío se opone a calor y oscuridad se opone a luz. Las otras son relaciones de asociación o de estado."],
+["ana","PLUMA es a ESCRITOR como:",["Pintor es a pincel","Martillo es a clavo","Bisturí es a cirujano","Aguja es a hilo"],2,"Relación: instrumento → quien lo usa. «Pintor es a pincel» tiene los términos invertidos, una trampa clásica."],
+["ana","SEMILLA es a ÁRBOL como:",["Oruga es a mariposa","Rama es a tronco","Nido es a pájaro","Agua es a lluvia"],0,"Relación: etapa inicial → ser desarrollado. La semilla se convierte en árbol; la oruga, en mariposa."],
+["ana","AGUA es a SED como:",["Sed es a agua","Comida es a hambre","Sueño es a cama","Plato es a comida"],1,"Relación: lo que satisface → la necesidad. El agua calma la sed y la comida calma el hambre. «Sed es a agua» invierte el orden."],
+["ana","PIE es a ZAPATO como:",["Mano es a guante","Ojo es a lágrima","Brazo es a codo","Cabeza es a pelo"],0,"Relación: parte del cuerpo → prenda que la cubre. El zapato cubre el pie; el guante, la mano."],
+["ana","CARPINTERO es a MADERA como:",["Sastre es a aguja","Herrero es a hierro","Panadero es a horno","Albañil es a casa"],1,"Relación: oficio → material que trabaja. «Sastre es a aguja» es oficio → herramienta, otra relación distinta."],
+["ana","CAPÍTULO es a NOVELA como:",["Verso es a rima","Autor es a libro","Estrofa es a poema","Página es a índice"],2,"Relación: parte → todo. La novela se divide en capítulos y el poema en estrofas."],
+["ana","TRISTE es a LLORAR como:",["Feliz es a contento","Alegre es a reír","Risa es a alegría","Cansado es a correr"],1,"Relación: estado de ánimo → acción que lo expresa. Quien está triste llora; quien está alegre ríe."],
+["exc","Señala el término que NO pertenece al grupo:",["Lápiz","Bolígrafo","Marcador","Cuaderno"],3,"Lápiz, bolígrafo y marcador son instrumentos para escribir. El cuaderno es el soporte donde se escribe."],
+["exc","Señala el término excluido:",["Guitarra","Violín","Arpa","Trompeta"],3,"Guitarra, violín y arpa son instrumentos de cuerda; la trompeta es de viento."],
+["exc","Señala el término excluido:",["Alegre","Contento","Melancólico","Feliz"],2,"Alegre, contento y feliz expresan alegría; melancólico expresa tristeza."],
+["exc","Señala el término excluido:",["Sustantivo","Sílaba","Adjetivo","Verbo"],1,"Sustantivo, adjetivo y verbo son categorías gramaticales (clases de palabras). La sílaba es una unidad fonética de la palabra."],
+["exc","Señala el término excluido:",["Mercurio","Venus","Luna","Marte"],2,"Mercurio, Venus y Marte son planetas. La Luna es un satélite natural."],
+["exc","Señala el término excluido:",["Soneto","Décima","Novela","Romance"],2,"Soneto, décima y romance son composiciones en verso. La novela se escribe en prosa."],
+["exc","Señala el término excluido:",["Ira","Calma","Cólera","Furia"],1,"Ira, cólera y furia son sinónimos de enojo. Calma es lo contrario."],
+["exc","Señala la palabra excluida según su acentuación:",["Árbol","Lápiz","Canción","Cárcel"],2,"Árbol, lápiz y cárcel son llanas (graves). Canción es aguda: su sílaba tónica es la última."],
+["com","A pesar de su ______, el estudiante obtuvo la nota más alta.",["preparación","nerviosismo","inteligencia","dedicación"],1,"«A pesar de» introduce un obstáculo que no impidió el resultado. El nerviosismo es un obstáculo; las demás opciones ayudan a sacar buena nota, así que no hay contraste."],
+["com","El conferencista fue tan ______ que nadie entendió su mensaje.",["claro","preciso","confuso","elocuente"],2,"La consecuencia es que nadie entendió, así que la causa debe ser algo negativo para la comprensión: confuso."],
+["com","La ley fue ______ porque violaba derechos fundamentales; ya no tiene validez.",["promulgada","derogada","aprobada","ratificada"],1,"Derogar es dejar sin efecto una ley. Las otras opciones significan darle vigencia, lo que contradice «ya no tiene validez»."],
+["com","Estudió durante semanas; ______, no aprobó el examen.",["por lo tanto","además","sin embargo","es decir"],2,"Las dos ideas se oponen (esfuerzo vs. no aprobar), así que se necesita un conector adversativo: sin embargo."],
+["com","Llovió toda la tarde, ______ suspendieron el partido.",["aunque","por eso","sin embargo","a pesar de que"],1,"La lluvia es la causa y la suspensión, la consecuencia. «Por eso» es un conector consecutivo."],
+["com","Si yo ______ más tiempo, aprendería otro idioma.",["tengo","tuve","tendría","tuviera"],3,"En las condicionales irreales se usa pretérito imperfecto de subjuntivo (tuviera) en la condición y condicional (aprendería) en el resultado. «Si tendría» es un error frecuente."],
+["com","No ______ traer el carné de identidad mañana.",["olvidas","olvides","olvidarás","olvidaste"],1,"El imperativo negativo se forma con el presente de subjuntivo: no olvides, no vengas, no digas."],
+["com","______ si mañana podemos reunirnos.",["Haber","A ver","Aver","Ha ver"],1,"«A ver» (preposición + verbo ver) expresa expectativa o interés. «Haber» es el verbo infinitivo: «Debe haber una solución». «Aver» no existe."],
+["com","Sus ideas eran tan ______ que no coincidían con las de nadie del grupo.",["comunes","compartidas","singulares","triviales"],2,"Si no coinciden con las de nadie, son únicas o fuera de lo común: singulares."],
+["com","Para ______ un problema, primero hay que identificar su causa.",["agravar","solucionar","ignorar","complicar"],1,"Identificar la causa es el paso lógico para resolverlo. Las demás opciones no tienen sentido con ese propósito."],
+["ort","¿Cuál palabra está bien escrita?",["Exaustivo","Exhaustivo","Exhaustibo","Esaustivo"],1,"Se escribe «exhaustivo», con xh (como exhausto, exhalar, exhibir) y con v, porque los adjetivos terminados en -ivo se escriben con v."],
+["ort","Primera persona del presente de «escoger»:",["Escogo","Escojo","Eskojo","Escógo"],1,"Los verbos terminados en -ger y -gir cambian g por j delante de a y o para mantener el sonido: escojo, recojo, dirijo."],
+["ort","«______ llegado el momento de decidir.»",["A","Ah","Ha","Há"],2,"«Ha» es del verbo haber y forma tiempos compuestos (ha llegado). «A» es preposición y «ah» es interjección."],
+["ort","Plural de «lápiz»:",["Lápizes","Lapices","Lápises","Lápices"],3,"La z final cambia a c ante e: lápiz → lápices, pez → peces. Conserva la tilde porque pasa a ser esdrújula (lá-pi-ces)."],
+["ort","«Ya he ______ toda la tarea.»",["echo","hecho","hechó","echado"],1,"«Hecho» es participio de hacer (he hecho). «Echo» viene de echar (lanzar, tirar): «echo la basura»."],
+["ort","«No sé ______ no viniste ayer.»",["porque","porqué","por qué","por que"],2,"Es una pregunta indirecta (equivale a «¿por qué no viniste?»), así que va separado y con tilde: por qué."],
+["ort","«Explícame el ______ de tu decisión.»",["porqué","por qué","porque","por que"],0,"Aquí funciona como sustantivo (va con artículo: el porqué) y significa «el motivo». Se escribe junto y con tilde."],
+["ort","«No es rojo, ______ azul.»",["si no","sino","sí no","cino"],1,"«Sino» es conjunción adversativa que corrige lo negado antes. «Si no» es condicional: «Si no estudias, no aprobarás»."],
+["ort","«Espero que ______ terminado a tiempo.»",["halla","aya","haya","allá"],2,"«Haya» es del verbo haber en subjuntivo. «Halla» es de hallar (encontrar) y «allá» es adverbio de lugar."],
+["ort","¿Qué palabra está MAL escrita?",["Acción","Dirección","Exepción","Cocción"],2,"La forma correcta es «excepción» (con xc). Viene de «exceptuar», que también lleva xc."],
+["ort","«El paisaje del Pico Duarte es muy ______.»",["vello","bello","beyo","veyo"],1,"«Bello» significa hermoso. «Vello» es el pelo fino del cuerpo. Son homófonos: suenan igual y se escriben distinto."],
+["ort","¿Cuál oración usa bien las mayúsculas?",["El Lunes 5 de Marzo viajaremos a Santiago.","El lunes 5 de marzo viajaremos a santiago.","El lunes 5 de marzo viajaremos a Santiago.","el lunes 5 de marzo viajaremos a Santiago."],2,"Los días de la semana y los meses se escriben con minúscula en español. Los nombres propios de lugar (Santiago) y el inicio de oración van con mayúscula."],
+["ort","¿Cuál está bien escrita?",["Absorver","Absorber","Avsorber","Absolber"],1,"Se escribe «absorber» (y absorción) con b. No debe confundirse con «absolver» (perdonar), que lleva v."],
+["ac","¿Cuál está bien acentuada?",["Examenes","Exámen","Exámenes","Éxamen"],2,"«Examen» es llana terminada en n: no lleva tilde. En plural, «exámenes» se vuelve esdrújula y las esdrújulas siempre llevan tilde."],
+["ac","¿Cuál es una palabra esdrújula?",["Camión","Teléfono","Lápiz","Reloj"],1,"En te-LÉ-fo-no la fuerza recae en la antepenúltima sílaba: es esdrújula. Camión y reloj son agudas; lápiz es llana."],
+["ac","«______ trajo el libro que le pediste.»",["El","Él","Èl","Ell"],1,"«Él» con tilde es pronombre personal (equivale a «ese hombre»). «El» sin tilde es artículo: «el libro». Es una tilde diacrítica."],
+["ac","«______ hermano dice que ______ tienes razón.»",["Tú / tu","Tu / tú","Tu / tu","Tú / tú"],1,"«Tu» sin tilde es posesivo (tu hermano). «Tú» con tilde es pronombre personal, el que hace la acción (tú tienes)."],
+["ac","¿Por qué lleva tilde la palabra «día»?",["Porque es aguda terminada en vocal","Porque es esdrújula","Para marcar un hiato: vocal cerrada tónica junto a vocal abierta","Porque es monosílaba"],2,"En dí-a la i (vocal cerrada) es tónica y está junto a una vocal abierta, así que forman hiato. La tilde rompe el diptongo: María, río, baúl."],
+["ac","¿Cuál está escrita correctamente?",["Fué","Dió","Vió","Fue"],3,"Fue, dio, vio, fe y fui son monosílabos y los monosílabos no llevan tilde, salvo la diacrítica (él, tú, sí, más...)."],
+["ac","La palabra «cárcel» es:",["Aguda","Llana o grave","Esdrújula","Sobresdrújula"],1,"CÁR-cel tiene la fuerza en la penúltima sílaba (llana). Lleva tilde porque termina en una consonante distinta de n o s."],
+["ac","«Rápidamente» lleva tilde porque:",["Es esdrújula","Es aguda","Conserva la tilde del adjetivo «rápida»","Todas las palabras en -mente la llevan"],2,"Los adverbios en -mente conservan la tilde del adjetivo del que vienen: rápida → rápidamente; pero lenta → lentamente (sin tilde)."],
+["ac","¿En qué oración «cuando» debe llevar tilde?",["Avísame cuando llegues.","Dime cuando llegas.","Lo vi cuando salía.","Iré cuando pueda."],1,"«Dime cuándo llegas» es una pregunta indirecta, por eso lleva tilde. En las demás, «cuando» es un enlace temporal sin valor interrogativo."],
+["ac","«Quería ir, ______ no pude.»",["más","mas","mäs","màs"],1,"«Mas» sin tilde es conjunción y equivale a «pero». «Más» con tilde indica cantidad: «quiero más»."],
+["ac","¿Cuál es una palabra sobresdrújula?",["Dígamelo","Médico","Pájaro","Camarón"],0,"DÍ-ga-me-lo tiene la fuerza antes de la antepenúltima sílaba: es sobresdrújula y siempre lleva tilde. Médico y pájaro son esdrújulas."],
+["ac","«______ no ha llegado el autobús.»",["Aun","Aún","Haún","Aúm"],1,"«Aún» con tilde significa «todavía». «Aun» sin tilde equivale a «incluso»: «Aun cansado, siguió»."],
+["ac","Según la Ortografía de la RAE (2010), el adverbio «solo» (= solamente):",["Siempre lleva tilde","Se escribe normalmente sin tilde","Lleva tilde solo al inicio de oración","Lleva tilde si va después del verbo"],1,"Desde 2010 la RAE indica que «solo» y los demostrativos (este, ese, aquel) se escriben sin tilde, incluso en casos de posible ambigüedad."],
+["pun","¿Cuál está bien puntuada?",["Juan ven aquí.","Juan, ven aquí.","Juan ven, aquí.","Juan; ven aquí."],1,"«Juan» es un vocativo (la persona a quien se habla) y el vocativo siempre se separa con coma."],
+["pun","¿Cuál usa correctamente los dos puntos?",["Compré: mango, piña y lechosa.","Compré tres frutas: mango, piña y lechosa.","Compré tres: frutas mango, piña y lechosa.","Compré tres frutas mango: piña y lechosa."],1,"Los dos puntos anuncian una enumeración después de una palabra que la resume («tres frutas»). No se ponen entre el verbo y su complemento directo."],
+["pun","¿Qué oración tiene un ERROR de puntuación?",["Los estudiantes de la UASD, llegaron temprano.","Los estudiantes llegaron temprano.","Por la mañana, los estudiantes llegaron.","Los estudiantes, que estaban listos, llegaron."],0,"Nunca se pone coma entre el sujeto y el verbo. «Los estudiantes de la UASD» es el sujeto de «llegaron»."],
+["pun","«Unos estudiaban; otros, jugaban.» La coma después de «otros» indica:",["Un vocativo","Que se omitió un verbo (estudiaban/jugaban) ya mencionado o sobreentendido","Una enumeración","Un error"],1,"Es la coma elíptica: señala que se suprimió un verbo. En esta oración el verbo está, pero la coma marca la estructura paralela. El punto y coma separa las dos oraciones relacionadas."],
+["pun","¿Cuál está escrita correctamente?",["Qué hora es?","¿Qué hora es?","¿Que hora es?","¿Qué hora es"],1,"En español los signos de interrogación y exclamación son dobles: se abren y se cierran. Además, «qué» interrogativo lleva tilde."],
+["pun","En «Santo Domingo, capital de la República Dominicana, es una ciudad antigua», las comas encierran:",["Un vocativo","Una aposición explicativa","Una enumeración","Un conector"],1,"«Capital de la República Dominicana» explica a «Santo Domingo»: es una aposición explicativa y va entre comas."],
+["pun","Los puntos suspensivos sirven para:",["Cerrar siempre un párrafo","Indicar una enumeración incompleta, duda o suspenso","Separar sujeto y predicado","Introducir una cita textual"],1,"Los puntos suspensivos (siempre tres) dejan algo en el aire: una lista incompleta (etc.), una duda, un suspenso o una pausa expresiva."],
+["pun","Las comillas se usan principalmente para:",["Separar oraciones","Reproducir citas textuales o marcar palabras con sentido especial","Encerrar el sujeto","Indicar una pregunta"],1,"Las comillas encierran lo que alguien dijo literalmente o resaltan palabras usadas con ironía o sentido especial. En español se prefieren las angulares « »."],
+["gra","En «La alegría llenó la casa», ¿cuál es un sustantivo abstracto?",["La","Alegría","Llenó","Casa"],1,"«Alegría» nombra un sentimiento que no se percibe con los sentidos: es abstracto. «Casa» es sustantivo concreto."],
+["gra","¿Cuál es el sujeto de «Me gustan las frutas tropicales»?",["Yo","Me","Las frutas tropicales","Gustan"],2,"Con «gustar», lo que gusta es el sujeto. El verbo concuerda con él (gustan, plural). «Me» es el complemento indirecto."],
+["gra","¿Cuál verbo está en pretérito imperfecto de indicativo?",["Canté","Cantaba","Cantaré","Cante"],1,"El imperfecto expresa acciones pasadas en desarrollo o habituales (-aba, -ía). «Canté» es pretérito perfecto simple; «cante», subjuntivo."],
+["gra","En «Ayer llegó mi primo», la palabra «ayer» es:",["Sustantivo","Adjetivo","Adverbio de tiempo","Verbo"],2,"«Ayer» indica cuándo ocurrió la acción y modifica al verbo: es adverbio de tiempo."],
+["gra","¿Cuál oración es correcta?",["Hubieron muchos problemas.","Habían muchas personas.","Hubo muchos problemas.","Habrán fiestas."],2,"El verbo «haber» usado para indicar existencia es impersonal y va siempre en singular: hubo, había, habrá."],
+["gra","¿Cuál oración es correcta?",["Se vende casas.","Se venden casas.","Se alquila apartamentos.","Se repara computadoras."],1,"En la pasiva refleja el verbo concuerda con el sustantivo: se venden casas, se alquilan apartamentos."],
+["gra","«A María ______ vi ayer en la universidad.»",["le","la","lo","les"],1,"«María» es complemento directo femenino singular, que se sustituye por «la». Usar «le» aquí es leísmo."],
+["gra","¿Cuál usa INCORRECTAMENTE el gerundio?",["Llegó corriendo.","Estoy estudiando.","Envié una caja conteniendo libros.","Aprendo leyendo."],2,"El gerundio no debe funcionar como adjetivo de un sustantivo. Lo correcto es «una caja que contenía libros» o «con libros»."],
+["gra","¿Cuál oración es correcta?",["Pienso de que vendrá.","Pienso que vendrá.","Pienso de que si vendrá.","Pienso en que vendrá."],1,"Poner «de» donde el verbo no lo pide es dequeísmo. Se piensa algo: «pienso que...». Truco: cambia por «eso»: pienso eso (no «pienso de eso»)."],
+["gra","¿Cuál oración es correcta?",["Estoy seguro que aprobaré.","Estoy seguro de que aprobaré.","Estoy seguro de qué aprobaré.","Estoy seguro en que aprobaré."],1,"Uno está seguro DE algo, así que hay que mantener la preposición: «seguro de que». Omitirla es queísmo."],
+["gra","En «Ojalá llueva mañana», el verbo está en modo:",["Indicativo","Subjuntivo","Imperativo","Infinitivo"],1,"El subjuntivo expresa deseos, dudas o posibilidades. «Ojalá» siempre exige subjuntivo."],
+["gra","«¡Qué hermoso día!» es una oración:",["Interrogativa","Exclamativa","Imperativa","Dubitativa"],1,"Expresa una emoción del hablante y va entre signos de exclamación: es exclamativa."],
+["gra","«Estudio por la mañana y trabajo por la tarde» es una oración compuesta:",["Coordinada copulativa","Coordinada adversativa","Subordinada causal","Simple"],0,"Tiene dos verbos (dos oraciones) unidas por «y», que suma ideas: coordinada copulativa. Las adversativas usan «pero», «sino»."],
+["gra","«El libro fue escrito por Juan Bosch» está en:",["Voz activa","Voz pasiva","Modo imperativo","Tiempo futuro"],1,"Estructura de voz pasiva: ser + participio + «por» + agente. En activa sería: «Juan Bosch escribió el libro»."],
+["gra","«Voy ______ casa de mi abuela.»",["en","a","con","de"],1,"Los verbos de movimiento hacia un destino usan la preposición «a»: voy a casa, voy al colegio."],
+["gra","La forma correcta del imperativo de «callarse» para «vosotros» es:",["¡Callaros!","¡Callados!","¡Callaos!","¡Callarse!"],2,"El imperativo de vosotros con pronombre pierde la -d: callad + os = callaos. En RD lo usual es «¡Cállense!», pero el POMA puede preguntar la norma."],
+["sem","«Tiene buena ______ para las matemáticas.»",["actitud","aptitud","altitud","actividad"],1,"Aptitud es capacidad o habilidad para algo. Actitud es la disposición de ánimo o comportamiento. Son parónimos: se parecen pero significan distinto."],
+["sem","«El plomero cambió el ______ del fregadero.»",["tuvo","tubo","tubó","tuvó"],1,"«Tubo» es un cilindro hueco. «Tuvo» es del verbo tener. Son homófonos."],
+["sem","La palabra «banco» puede significar asiento o entidad financiera. Este fenómeno se llama:",["Sinonimia","Antonimia","Polisemia","Paronimia"],2,"Polisemia: una misma palabra con varios significados. Sinonimia es significado igual con palabras distintas."],
+["sem","«Ese hombre tiene un corazón de piedra» significa que es:",["Muy fuerte","Insensible","Enfermo","Valiente"],1,"Es una expresión en sentido figurado (connotativo): la piedra simboliza la falta de sentimientos."],
+["sem","El prefijo «anti-» en «antivirus» significa:",["Antes","Contra","Después","Muchos"],1,"Anti- significa «contra» u «opuesto a». No confundir con ante-, que significa «antes» (anteayer)."],
+["sem","¿Cuál palabra es compuesta?",["Panadería","Sacapuntas","Panecillo","Florero"],1,"Sacapuntas une dos palabras (saca + puntas). Las demás son derivadas: una raíz más un sufijo (pan + -ería)."],
+["sem","«Camarón que se duerme se lo lleva la corriente» quiere decir:",["Hay que dormir temprano","Quien se descuida pierde oportunidades","Los camarones viven en ríos","No hay que nadar dormido"],1,"El refrán advierte que la falta de atención o diligencia hace perder lo que se busca."],
+["sem","El significado literal de una palabra, el que aparece en el diccionario, se llama:",["Connotativo","Figurado","Denotativo","Poético"],2,"Denotativo es el significado objetivo. Connotativo es el sentido añadido o figurado que depende del contexto o la emoción."],
+["sem","«Ratificar» significa:",["Rechazar","Confirmar","Rectificar","Ignorar"],1,"Ratificar es confirmar lo dicho o acordado. «Rectificar» es corregir: son parónimos fáciles de confundir."],
+["txt","En la comunicación, quien recibe e interpreta el mensaje es el:",["Emisor","Canal","Receptor","Código"],2,"El receptor recibe y decodifica el mensaje. El emisor lo produce, el canal es el medio físico y el código es el sistema de signos (el idioma)."],
+["txt","«¡Cierra la puerta, por favor!» cumple la función del lenguaje:",["Referencial","Apelativa o conativa","Poética","Metalingüística"],1,"Busca que el receptor haga algo (orden, ruego, pregunta): es función apelativa. La referencial solo informa."],
+["txt","«¡Qué feliz me siento hoy!» cumple principalmente la función:",["Expresiva o emotiva","Apelativa","Referencial","Fática"],0,"Expresa los sentimientos del emisor: función expresiva o emotiva."],
+["txt","«La palabra ‹casa› es un sustantivo» cumple la función:",["Poética","Fática","Metalingüística","Apelativa"],2,"El lenguaje se usa para hablar del propio lenguaje: función metalingüística."],
+["txt","El propósito principal de un texto argumentativo es:",["Narrar hechos","Describir un lugar","Convencer o persuadir con razones","Dar instrucciones"],2,"El argumentativo defiende una tesis con argumentos para convencer al lector. El expositivo, en cambio, informa y explica."],
+["txt","«Tus ojos son dos luceros» es un ejemplo de:",["Metáfora","Símil o comparación","Hipérbole","Onomatopeya"],0,"Identifica directamente los ojos con luceros, sin «como»: es metáfora. Si dijera «tus ojos brillan como luceros», sería símil."],
+["txt","«Blanco como la nieve» es un ejemplo de:",["Metáfora","Personificación","Símil o comparación","Hipérbole"],2,"Compara dos elementos usando un nexo («como»): es símil o comparación."],
+["txt","«Las estrellas nos miraban desde el cielo» es un ejemplo de:",["Personificación","Hipérbole","Antítesis","Aliteración"],0,"Atribuye una acción humana (mirar) a algo que no es persona: personificación o prosopopeya."],
+["txt","«Te lo he dicho un millón de veces» es un ejemplo de:",["Metáfora","Hipérbole","Símil","Epíteto"],1,"La hipérbole exagera intencionalmente para dar énfasis."],
+["txt","El conector «en conclusión» es de tipo:",["Adversativo","Causal","Conclusivo o de cierre","Aditivo"],2,"Introduce el cierre o resumen de lo expuesto. Otros de cierre: en resumen, finalmente, en síntesis."],
+["txt","La idea principal de un párrafo es:",["La oración más larga","La que expresa lo más importante y a la que se subordinan las demás","Siempre la última oración","Un ejemplo"],1,"La idea principal resume lo esencial del párrafo; las secundarias la explican, amplían o ejemplifican. Puede estar al inicio, en medio o al final."],
+["txt","Un texto que explica de forma objetiva cómo funciona algo es:",["Narrativo","Expositivo","Argumentativo","Lírico"],1,"El expositivo informa y explica con objetividad (libros de texto, enciclopedias). No busca convencer ni contar una historia."],
+["lec","¿Cuál es la idea principal del texto?",["Los manglares son terrenos improductivos","Los manglares cumplen funciones valiosas y deben conservarse","El turismo es la principal actividad del Caribe","El carbón vegetal se obtiene de los manglares"],1,"Todo el texto describe los beneficios de los manglares y termina defendiendo su conservación. Las otras opciones son detalles o ideas que el autor rechaza.","man"],
+["lec","En el texto, «amortiguan» significa:",["Aumentan","Reducen o suavizan","Provocan","Anuncian"],1,"Por el contexto, las raíces protegen la costa, así que disminuyen la fuerza de las tormentas: la reducen o suavizan.","man"],
+["lec","Según el texto, una amenaza para los manglares es:",["La mezcla de agua dulce y salada","La expansión turística","Los crustáceos","La erosión natural de los ríos"],1,"El segundo párrafo menciona la expansión turística y la tala para carbón como causas de su reducción.","man"],
+["lec","El conector «Sin embargo» al inicio del segundo párrafo introduce:",["Un ejemplo","Una idea que contrasta con lo anterior","Una conclusión","Una causa"],1,"Es un conector adversativo: tras enumerar los beneficios, presenta un problema que se opone a esa visión positiva.","man"],
+["lec","¿Qué piensa el autor de quienes ven los manglares como improductivos?",["Que tienen razón","Que están equivocados","Que son expertos","No opina sobre ellos"],1,"Lo menciona con «Aunque...» para refutarlo enseguida con funciones esenciales. Es una inferencia: no lo dice de forma literal.","man"],
+["lec","¿Qué tipo de narrador tiene el texto?",["Omnisciente en tercera persona","Testigo en primera persona","Protagonista en tercera persona","En segunda persona"],1,"Narra un nieto en primera persona («lo seguí», «lo encontré») que observa al protagonista, el abuelo. Por eso es narrador testigo.","abu"],
+["lec","«Como quien lee una carta» es una figura literaria llamada:",["Metáfora","Símil o comparación","Hipérbole","Personificación"],1,"Compara la forma de tocar la tierra con leer una carta usando el nexo «como»: símil.","abu"],
+["lec","¿Cómo supo el abuelo que el narrador estaba ahí?",["Lo vio llegar","Alguien se lo dijo","Lo percibió con sus otros sentidos","El texto no permite inferirlo"],2,"El abuelo es ciego, así que se infiere que lo percibió por el oído u otro sentido, igual que «lee» la tierra con las manos.","abu"],
+["lec","¿Cuál es el tema central del texto?",["La pobreza en el campo","La adaptación y la persistencia ante una limitación","La pérdida de la memoria","La sequía en la República Dominicana"],1,"El abuelo pierde la vista pero sigue trabajando el conuco usando la memoria y el tacto: el tema es superar la adversidad.","abu"],
+["lec","¿Cuál es la tesis del autor?",["Los jóvenes no leen","El problema de la lectura actual es la falta de profundidad, no de cantidad","Hay que prohibir las pantallas","Los textos breves son mejores"],1,"La tesis aparece en «El problema no es la cantidad, sino la profundidad». Las demás opciones son ideas que el texto rechaza.","lee"],
+["lec","¿Qué argumento usa el autor para decir que la afirmación inicial es imprecisa?",["Que los jóvenes leen libros clásicos","Que nunca se había leído tanto texto como ahora","Que las escuelas prohíben las pantallas","Que leer es difícil"],1,"Refuta la idea de que no se lee mostrando que hoy se lee mucho texto en mensajes y publicaciones.","lee"],
+["lec","¿Qué propone el autor a la escuela?",["Prohibir las redes sociales","Enseñar a alternar la lectura breve y la profunda","Eliminar los textos complejos","Leer solo en pantallas"],1,"La última oración lo dice: no prohibir pantallas, sino enseñar a alternar ambos modos de leer.","lee"],
+["lec","En el texto, «lectura fragmentada» se refiere a:",["Leer libros rotos","Leer en partes breves y saltando de un estímulo a otro","Leer en voz alta","Leer en otro idioma"],1,"El propio texto la explica: entrena la atención para saltar de un estímulo a otro, como al leer mensajes y publicaciones.","lee"]
+];
+Object.assign(T,{coh:"Cohesión y coherencia",vic:"Vicios del lenguaje"});
+Object.assign(P,{
+ia:["Inteligencia artificial y empleo","Los debates sobre la inteligencia artificial suelen oscilar entre dos extremos: el entusiasmo de quienes anuncian una era de abundancia y el pesimismo de quienes pronostican el desempleo masivo. Ambas posturas comparten un supuesto discutible: que la tecnología determina por sí sola sus efectos sociales.\nLa historia de la automatización sugiere otra cosa. La mecanización agrícola, por ejemplo, destruyó millones de puestos en el campo, pero el impacto final dependió de las políticas educativas, laborales y fiscales que cada país adoptó. Del mismo modo, el saldo de la inteligencia artificial no está escrito en sus algoritmos, sino en las decisiones institucionales que la acompañen. Reducir la discusión a si la técnica es buena o mala equivale, en el fondo, a renunciar a gobernarla."],
+pop:["La refutabilidad","Para el filósofo Karl Popper, lo que distingue a una teoría científica no es que pueda confirmarse, sino que pueda refutarse. Una afirmación como «mañana lloverá o no lloverá» es siempre verdadera, pero no dice nada sobre el mundo. En cambio, una teoría que prohíbe ciertos resultados corre el riesgo de ser desmentida por la experiencia, y precisamente ese riesgo la vuelve informativa.\nPor ello, Popper desconfiaba de las doctrinas capaces de explicarlo todo: lo que a primera vista parece su mayor virtud era, para él, su principal defecto."],
+dom:["El español dominicano","Con frecuencia se afirma que los dominicanos «hablan mal» porque aspiran o eliden la s final, o porque cambian la r por la l en ciertas posiciones. Esta opinión confunde dos planos distintos: la norma culta escrita y las variedades orales. Todas las comunidades hispanohablantes presentan rasgos fonéticos propios, y ninguno es, desde el punto de vista lingüístico, inferior a otro. Andaluces, canarios y caribeños comparten muchos de estos fenómenos, que obedecen a procesos históricos documentados.\nLo que sí resulta exigible en contextos académicos y profesionales es el dominio de la norma escrita, que funciona como código común entre hablantes de variedades diversas. Valorar la propia variedad y dominar la norma no son, por tanto, objetivos contradictorios."],
+cor:["Desayuno y calificaciones","Un estudio encontró que los estudiantes que desayunan obtienen, en promedio, mejores calificaciones que quienes no lo hacen. Varios medios titularon: «Desayunar mejora el rendimiento académico». Sin embargo, el estudio solo mostraba una correlación.\nEs posible que las familias con más recursos y rutinas más estables favorezcan tanto el desayuno como el estudio, de modo que un tercer factor explique ambos fenómenos. Para afirmar una relación causal se requeriría, por ejemplo, un experimento en el que se asignara el desayuno al azar a distintos grupos."]});
+// Nivel maestría
+const R2=[
+["sin","Sinónimo de CONSPICUO:",["Sospechoso","Ilustre","Discreto","Confuso"],1,"Conspicuo significa sobresaliente, ilustre o muy visible (un conspicuo jurista). «Discreto» es casi su opuesto; «sospechoso» es una trampa por el parecido con «conspirar»."],
+["sin","Sinónimo de PERENTORIO:",["Perenne","Opcional","Apremiante","Pasajero"],2,"Perentorio es lo urgente, que no admite demora (un plazo perentorio). «Perenne» se parece en la forma, pero significa que dura siempre."],
+["sin","Sinónimo de ESPURIO:",["Puro","Ilegítimo","Espontáneo","Escaso"],1,"Espurio significa falso, bastardo o ilegítimo (intereses espurios). Es casi lo contrario de «puro»."],
+["sin","Sinónimo de INEFABLE:",["Infalible","Indescriptible","Insoportable","Ineficaz"],1,"Inefable es lo que no se puede expresar con palabras por ser muy intenso. «Infalible» (que no falla) es la trampa por su parecido sonoro."],
+["sin","Sinónimo de ACUCIOSO:",["Diligente","Acusador","Agresivo","Descuidado"],0,"Acucioso es quien actúa con diligencia, esmero y prontitud. No tiene relación con «acusar»."],
+["sin","Sinónimo de PALMARIO:",["Victorioso","Dudoso","Evidente","Breve"],2,"Palmario significa claro, patente, evidente (un error palmario). «Victorioso» es trampa por el parecido con «palmarés»."],
+["sin","Sinónimo de ENTELEQUIA:",["Inteligencia","Fantasía irrealizable","Certeza","Herramienta"],1,"En el uso culto, una entelequia es algo irreal, que solo existe en la imaginación. Se dice, por ejemplo, que una propuesta sin recursos «es una entelequia»."],
+["sin","Sinónimo de ABYECTO:",["Abierto","Objetivo","Vil","Noble"],2,"Abyecto es despreciable, vil, bajo. «Noble» sería su antónimo; «objetivo» es una trampa por la raíz parecida."],
+["ant","Antónimo de MAGNÁNIMO:",["Generoso","Mezquino","Grandioso","Noble"],1,"Magnánimo es quien tiene grandeza de ánimo y generosidad. Lo contrario es mezquino. Las demás opciones son sinónimos o cercanas."],
+["ant","Antónimo de PROCAZ:",["Insolente","Atrevido","Comedido","Grosero"],2,"Procaz es desvergonzado, insolente. Su opuesto es comedido: moderado y respetuoso. Las otras opciones son sinónimos."],
+["ant","Antónimo de DILIGENTE:",["Negligente","Cuidadoso","Activo","Eficiente"],0,"Diligente es cuidadoso y rápido al cumplir sus deberes; negligente es descuidado y omiso."],
+["ant","Antónimo de EXHAUSTIVO:",["Completo","Minucioso","Somero","Detallado"],2,"Exhaustivo es lo que trata algo a fondo. Somero significa superficial, hecho con poca profundidad."],
+["ant","Antónimo de ESTOICO:",["Impasible","Quejumbroso","Sereno","Firme"],1,"Estoico es quien soporta la adversidad con entereza y sin quejarse. Lo contrario es quejumbroso."],
+["ant","Antónimo de PRÍSTINO:",["Original","Puro","Alterado","Antiguo"],2,"Prístino significa original, puro, que conserva su estado primero. Lo opuesto es alterado o corrompido."],
+["ana","PREMISA es a CONCLUSIÓN como:",["Tesis es a autor","Causa es a efecto","Pregunta es a duda","Final es a inicio"],1,"Relación: antecedente → lo que se deriva de él. De las premisas se deriva la conclusión; de la causa, el efecto. «Final es a inicio» invierte el orden."],
+["ana","MIOPÍA es a VISTA como:",["Gafas es a ojo","Ceguera es a luz","Sordera es a oído","Dolor es a cabeza"],2,"Relación: trastorno → sentido afectado. La miopía afecta la vista y la sordera, el oído."],
+["ana","HERMÉTICO es a AIRE como:",["Impermeable es a agua","Abierto es a puerta","Seco es a sol","Mojado es a lluvia"],0,"Relación: cualidad → elemento que no deja pasar. Lo hermético no deja pasar el aire; lo impermeable, el agua."],
+["ana","INEFABLE es a DECIR como:",["Mudo es a hablar","Audible es a oír","Invisible es a ver","Visible es a mirar"],2,"Inefable: que no se puede decir. Invisible: que no se puede ver. «Mudo» describe a la persona que no habla, no a lo que no puede ser dicho; «audible» expresa lo contrario."],
+["ana","SEDENTARIO es a NÓMADA como:",["Quieto es a inmóvil","Estático es a dinámico","Viajero es a turista","Casa es a tienda"],1,"Relación de antónimos: el sedentario permanece en un lugar y el nómada se desplaza; lo estático no se mueve y lo dinámico sí. «Quieto e inmóvil» son sinónimos."],
+["com","El informe, lejos de ______ las dudas, las acrecentó.",["aumentar","disipar","confirmar","sembrar"],1,"«Lejos de» anuncia lo contrario de lo que ocurrió. Si las dudas crecieron, lo esperado era eliminarlas: disipar."],
+["com","No solo criticó el proyecto, ______ propuso una alternativa viable.",["pero","aunque","sino que también","por consiguiente"],2,"La estructura correlativa «no solo… sino (que) también» suma dos ideas. «Pero» o «aunque» introducirían una oposición."],
+["com","La investigación carece de ______ metodológico: no explica cómo se seleccionó la muestra.",["interés","rigor","extensión","originalidad"],1,"Lo que se le reprocha (no explicar la muestra) es una falla de precisión y método: falta de rigor."],
+["com","Dado que los resultados no son concluyentes, ______ generalizarlos a toda la población.",["no conviene","es necesario","resulta obvio","se debe"],0,"Si los resultados no son concluyentes, la consecuencia lógica es la cautela: no conviene generalizarlos."],
+["com","El autor ______ su tesis con datos estadísticos de fuentes oficiales.",["refuta","sustenta","omite","contradice"],1,"Los datos de fuentes oficiales sirven para apoyar una tesis: sustentar. Refutar o contradecir serían ir en su contra."],
+["com","Aunque el ministro ______ la noticia, los documentos demostraron que era cierta.",["confirmó","divulgó","desmintió","celebró"],2,"«Aunque» exige oposición: él negó la noticia (la desmintió) y luego se probó que era cierta."],
+["ac","Según la Ortografía de la RAE (2010), ¿cuál está bien escrita?",["Guión","Guion","Rió (pasado de reír)","Fié"],1,"Desde 2010 palabras como guion, truhan, fie, rio o liais se consideran monosílabos ortográficos y se escriben sin tilde."],
+["ort","¿Cuál se escribe correctamente según la norma vigente?",["Ex ministro","Ex-ministro","Exministro","Éxministro"],2,"El prefijo «ex-» se escribe unido a la palabra si esta es simple: exministro, exnovio. Va separado solo ante expresiones de varias palabras: ex primer ministro."],
+["ac","¿Cuál está bien escrita?",["Décimoséptimo","Decimoseptimo","Decimoséptimo","Decimo-séptimo"],2,"En los compuestos escritos en una sola palabra solo se mantiene la tilde que exija el conjunto. De-ci-mo-SÉP-ti-mo es esdrújula, así que lleva tilde en «sép»."],
+["ort","«Recibió un ______ de quejas durante la semana.»",["sin número","sinnúmero","sinúmero","sin-número"],1,"«Sinnúmero» (junto y con doble n) es un sustantivo que significa cantidad incalculable. «Sin número» significa «que no tiene número»."],
+["ort","«El investigador se cuestiona ______ antes de publicar.»",["asimismo","así mismo","a sí mismo","asímismo"],2,"«A sí mismo» (preposición + pronombre + mismo) indica que la acción recae sobre el propio sujeto. «Asimismo» y «así mismo» significan «también» o «de la misma manera»."],
+["gra","¿Cuál oración es correcta?",["Ella está media cansada.","Ella está medio cansada.","Ella está medias cansada.","Ella está mediamente cansada."],1,"Cuando «medio» modifica a un adjetivo funciona como adverbio y no varía: medio cansada, medio dormidos."],
+["gra","¿Cuál es la forma recomendada por la norma culta?",["Se sentó detrás mío.","Se sentó detrás de mí.","Se sentó detrás mía.","Se sentó detrás de mío."],1,"Los adverbios como detrás, delante o encima se construyen con «de + pronombre»: detrás de mí. Con posesivos se considera incorrecto en la norma culta."],
+["gra","¿Cuál oración es correcta?",["Contra más estudies, más aprenderás.","Cuanto más estudies, más aprenderás.","Mientras más estudies, más aprenderás tú mismo así.","Contra más que estudies, más aprenderás."],1,"La forma propia de la norma culta es «cuanto más…, más…». «Contra más» es un vulgarismo. «Mientras más» se acepta en América, pero la opción no es la mejor formulada."],
+["gra","¿Cuál oración es correcta?",["Habemos muchos interesados.","Somos muchos los interesados.","Habíamos muchos interesados.","Hemos muchos interesados."],1,"El verbo «haber» existencial es impersonal y no se conjuga en plural ni en primera persona. Lo correcto es usar «ser» o «estar»: somos muchos."],
+["gra","¿Qué oración expresa PROBABILIDAD correctamente?",["Debes de estudiar más.","Deben de ser las cinco.","Debemos de cumplir la ley.","Debe de pagar sus deudas ya."],1,"«Deber de + infinitivo» indica suposición (deben de ser las cinco: probablemente lo son). Para la obligación se usa «deber» sin «de»: debes estudiar."],
+["gra","En «El profesor me dijo que vendría», la oración «que vendría» funciona como:",["Subordinada adjetiva","Subordinada sustantiva de complemento directo","Coordinada copulativa","Subordinada adverbial de tiempo"],1,"Responde a «¿qué me dijo?» y puede sustituirse por «eso» (me dijo eso): es subordinada sustantiva con función de complemento directo."],
+["coh","Ordena las oraciones: (1) Por eso, conviene contrastar las fuentes. (2) Internet ofrece una enorme cantidad de información. (3) Sin embargo, no toda es confiable.",["1-2-3","2-3-1","3-1-2","2-1-3"],1,"Primero va la idea general (2); «Sin embargo» introduce el problema (3); y «Por eso» presenta la conclusión (1). Los conectores marcan el orden lógico."],
+["coh","La cohesión de un texto se refiere a:",["Su extensión adecuada","Los mecanismos lingüísticos que enlazan sus partes (conectores, pronombres, sinónimos)","Que tenga un título atractivo","La opinión del autor"],1,"La cohesión son las marcas gramaticales y léxicas que conectan las oraciones. La coherencia, en cambio, es la unidad de sentido y la lógica global del texto."],
+["coh","En «Leí el informe y lo encontré incompleto», el pronombre «lo» es un caso de:",["Catáfora","Elipsis","Anáfora o referencia a algo ya mencionado","Sinonimia"],2,"«Lo» remite a «el informe», que ya apareció antes: es una anáfora. Si anticipara algo que viene después, sería catáfora."],
+["coh","En «Te diré esto: nunca te rindas», la palabra «esto» es un caso de:",["Anáfora","Catáfora","Elipsis","Redundancia"],1,"«Esto» anuncia una información que aparece después (nunca te rindas): es una catáfora."],
+["coh","En «María estudia Derecho; Pedro, Medicina», la coma después de «Pedro» marca:",["Un vocativo","Una elipsis del verbo «estudia»","Una aposición","Un error"],1,"Se omite el verbo para no repetirlo; esa supresión es una elipsis, un mecanismo de cohesión. La coma indica dónde está el verbo omitido."],
+["coh","¿Cuál conector expresa CAUSA?",["No obstante","En cambio","Puesto que","Por ende"],2,"«Puesto que» introduce la causa (puesto que llovió, no salimos). «Por ende» introduce la consecuencia y «no obstante» y «en cambio» expresan oposición."],
+["coh","¿Cuál oración rompe la coherencia?",["El estudio concluye que el ejercicio mejora la salud; por lo tanto, recomienda practicarlo.","El estudio concluye que el ejercicio mejora la salud; por lo tanto, recomienda llevar una vida sedentaria.","El estudio concluye que el ejercicio mejora la salud; sin embargo, advierte sobre los excesos.","El estudio concluye que el ejercicio mejora la salud; además, reduce el estrés."],1,"La recomendación contradice la conclusión. El conector «por lo tanto» exige una consecuencia lógica, y la vida sedentaria no lo es."],
+["coh","«No obstante» equivale a:",["Por lo tanto","Sin embargo","Es decir","Además"],1,"«No obstante» es un conector adversativo que introduce una idea en contraste, igual que «sin embargo»."],
+["coh","¿Qué oración sobra en este párrafo? (1) El agua cubre gran parte del planeta. (2) La mayor parte es salada. (3) El agua dulce disponible es escasa. (4) El béisbol es el deporte más popular del país.",["1","2","3","4"],3,"Las oraciones 1 a 3 desarrollan el tema del agua. La 4 introduce un tema ajeno y rompe la unidad temática: es la oración intrusa."],
+["vic","«Subir arriba» y «salir afuera» son ejemplos de:",["Anfibología","Pleonasmo o redundancia","Barbarismo","Cacofonía"],1,"Repiten una idea que ya está en el verbo (subir ya implica ir hacia arriba). Es una redundancia o pleonasmo innecesario."],
+["vic","«Se venden zapatos para niños de cuero» presenta un problema de:",["Anfibología o ambigüedad","Solecismo","Barbarismo","Extranjerismo"],0,"Puede entenderse que los niños son de cuero. Es una anfibología causada por el mal orden: «Se venden zapatos de cuero para niños»."],
+["vic","El uso de «haiga» en lugar de «haya» es un:",["Barbarismo","Pleonasmo","Neologismo aceptado","Arcaísmo culto"],0,"El barbarismo es un error en la forma de una palabra (pronunciación, escritura o morfología). La forma correcta es «haya»."],
+["vic","«Hubieron muchas quejas» es un ejemplo de:",["Barbarismo","Solecismo","Anfibología","Cacofonía"],1,"El solecismo es un error de construcción o concordancia. «Haber» existencial no se pluraliza: hubo muchas quejas."],
+["vic","«En ese lapso de tiempo terminó la tesis» contiene:",["Una redundancia","Una catáfora","Un extranjerismo","Una anfibología"],0,"«Lapso» ya significa «espacio de tiempo». Basta con decir «en ese lapso»."],
+["vic","¿En qué oración hay una impropiedad léxica?",["El campeón ostenta el título desde 2020.","El campeón posee el título desde 2020.","El campeón detenta el título desde 2020.","El campeón conserva el título desde 2020."],2,"«Detentar» significa retener algo sin derecho legítimo (detentar el poder tras un golpe). Para un título ganado legalmente se dice ostentar, poseer o conservar."],
+["vic","«Mañana tendremos un meeting con los inversionistas» contiene:",["Un extranjerismo innecesario","Un solecismo","Un arcaísmo","Una catáfora"],0,"Se usa una palabra extranjera cuando existe un equivalente español preciso: reunión. En la redacción académica se evitan estos extranjerismos."],
+["vic","La repetición innecesaria de una palabra en un párrafo corto se corrige mejor mediante:",["Agregar más adjetivos","Sustitución por sinónimos, pronombres o elipsis","Usar oraciones más largas","Escribir la palabra en mayúscula"],1,"Los mecanismos de sustitución (sinónimos, hiperónimos, pronombres) y la elipsis evitan la repetición y mejoran la cohesión."],
+["lec","¿Cuál es la tesis del texto?",["La inteligencia artificial causará desempleo masivo","Los efectos de la inteligencia artificial dependerán de las decisiones institucionales que la acompañen","La mecanización agrícola fue un error","La tecnología es neutral y no tiene efectos"],1,"La tesis aparece en «el saldo de la inteligencia artificial no está escrito en sus algoritmos, sino en las decisiones institucionales». Las opciones de desempleo masivo o abundancia son las posturas extremas que el autor critica.","ia"],
+["lec","¿Qué supuesto comparten las dos posturas que critica el autor?",["Que la IA es peligrosa","Que la tecnología determina por sí sola sus efectos sociales","Que la agricultura desaparecerá","Que el Estado no debe intervenir"],1,"Lo dice de forma explícita al final del primer párrafo: ambas creen que la tecnología, por sí sola, decide sus consecuencias.","ia"],
+["lec","¿Qué función cumple el ejemplo de la mecanización agrícola?",["Demostrar que toda tecnología destruye empleo","Ilustrar con un caso histórico que el impacto depende de las políticas adoptadas","Cambiar de tema","Elogiar a los agricultores"],1,"Es un argumento por analogía histórica: muestra que el resultado final dependió de las políticas de cada país, no solo de la máquina.","ia"],
+["lec","¿Qué se infiere de la última oración del texto?",["Que la técnica es mala","Que discutir solo si la técnica es buena o mala impide orientarla con decisiones","Que no se debe gobernar la tecnología","Que la IA ya está regulada"],1,"Si reducir el debate a «bueno o malo» equivale a renunciar a gobernarla, el autor propone discutir cómo dirigirla con instituciones y políticas.","ia"],
+["lec","Según el texto, para Popper una teoría es científica cuando:",["Puede confirmarse siempre","Puede ser refutada por la experiencia","Lo explica todo","Es aceptada por la mayoría"],1,"El texto lo dice al inicio: lo que la distingue no es que pueda confirmarse, sino que pueda refutarse.","pop"],
+["lec","El ejemplo «mañana lloverá o no lloverá» sirve para mostrar:",["Una predicción meteorológica precisa","Una afirmación siempre verdadera que no informa nada sobre el mundo","Una teoría científica sólida","Un error de lógica"],1,"Como no puede ser falsa en ningún caso, tampoco dice nada. Ilustra que la verdad segura no es lo que hace informativa una teoría.","pop"],
+["lec","En la última oración, «lo que a primera vista parece su mayor virtud» se refiere a:",["La capacidad de esas doctrinas de explicarlo todo","La sencillez de las teorías","La experiencia","El riesgo de ser refutadas"],0,"El referente está en la misma oración: las doctrinas capaces de explicarlo todo. Para Popper, explicarlo todo es un defecto porque las vuelve irrefutables.","pop"],
+["lec","¿Cuál es la idea principal del texto?",["Los dominicanos hablan mal","Las variedades orales son legítimas, y eso es compatible con dominar la norma escrita","Se debe eliminar la norma escrita","El español de Andalucía es el mejor"],1,"El texto rechaza la idea de que una variedad sea inferior y concluye que valorar la propia variedad y dominar la norma no son contradictorios.","dom"],
+["lec","Según el autor, ¿qué error comete la opinión de que los dominicanos «hablan mal»?",["Exagerar los rasgos fonéticos","Confundir la norma culta escrita con las variedades orales","Ignorar la gramática","Desconocer la literatura"],1,"Lo dice de forma explícita: esa opinión confunde dos planos distintos, la norma escrita y las variedades orales.","dom"],
+["lec","¿Para qué menciona el autor a andaluces y canarios?",["Para criticar su forma de hablar","Para mostrar que esos rasgos no son exclusivos ni signo de inferioridad","Para hablar de turismo","Para comparar la gastronomía"],1,"Al señalar que otras comunidades comparten esos fenómenos, desmonta la idea de que sean un defecto propio de los dominicanos.","dom"],
+["lec","En el texto, «exigible» significa:",["Opcional","Que puede pedirse como obligación","Imposible","Exagerado"],1,"Por el contexto, en ámbitos académicos y profesionales puede requerirse el dominio de la norma: es exigible, algo que se puede exigir.","dom"],
+["lec","¿Cuál es la crítica principal del texto?",["El estudio estaba mal hecho","Los titulares confundieron correlación con causalidad","Desayunar es perjudicial","Las calificaciones no importan"],1,"El estudio solo mostraba que ambos fenómenos aparecen juntos (correlación). Los medios lo presentaron como si uno causara el otro.","cor"],
+["lec","En el texto, el «tercer factor» se refiere a:",["Un tercer estudio","Una variable que podría influir tanto en el desayuno como en las calificaciones","El tercer grupo del experimento","Un error de los periodistas"],1,"El ejemplo son los recursos y rutinas familiares, que podrían favorecer ambas cosas a la vez y explicar la relación sin que una cause la otra.","cor"],
+["lec","Según el texto, ¿qué permitiría afirmar una relación causal?",["Entrevistar a más estudiantes","Un experimento con asignación aleatoria del desayuno","Publicar más titulares","Comparar escuelas públicas y privadas"],1,"La última oración lo indica: asignar el desayuno al azar a distintos grupos permite aislar su efecto de otros factores.","cor"]
+];
+const cnt={};const mk=(r,l)=>{const k=l+r[0];cnt[k]=(cnt[k]||0)+1;return{id:(l==="m"?"m":"")+r[0]+cnt[k],t:r[0],q:r[1],o:r[2],a:r[3],e:r[4],p:r[5],l}};
+const Q=[...R.map(r=>mk(r,"b")),...R2.map(r=>mk(r,"m"))];
+const QI=Object.fromEntries(Q.map(q=>[q.id,q]));
+const G=[
+["sin","Sinónimos",["Busca la palabra que pueda sustituir a la otra en una oración sin cambiar el sentido.","Desconfía de las opciones que se parecen en la forma (inocuo ≠ inocente).","Si no conoces la palabra, piensa en palabras de su familia: exiguo → exigüidad (poquedad)."]],
+["ant","Antónimos",["Primero define la palabra; luego busca su opuesto.","Las opciones que son sinónimos son la trampa más común.","Prefijos útiles: in-/des-/a- niegan (útil/inútil, hacer/deshacer)."]],
+["ana","Analogías",["Formula la relación en una frase: «el A se guarda en B».","Mantén el mismo orden: si es instrumento→usuario, no aceptes usuario→instrumento.","Relaciones frecuentes: parte-todo, causa-efecto, oficio-herramienta, oficio-lugar, sinónimo, antónimo, etapa."]],
+["exc","Término excluido",["Encuentra el criterio que comparten tres palabras.","El criterio puede ser de significado, de clase o de forma (acentuación, género).","Si dos criterios parecen válidos, elige el más preciso."]],
+["com","Completar oraciones",["Lee toda la oración antes de elegir.","Los conectores marcan la lógica: «pero, sin embargo» oponen; «por eso, por lo tanto» concluyen; «además» suma.","Si… + imperfecto de subjuntivo (tuviera) → condicional (haría)."]],
+["ort","Ortografía",["Con B: verbos en -bir (escribir) salvo hervir, servir, vivir; terminaciones -aba del imperfecto.","Con V: adjetivos en -ivo/-iva; después de n (enviar), d (adverso) y b (obvio).","Con J: verbos en -ger/-gir ante a, o (escojo); palabras en -aje (viaje).","porque (causa), por qué (pregunta), porqué (sustantivo), por que (preposición + relativo).","Días, meses y estaciones van en minúscula."]],
+["ac","Acentuación",["Agudas: tilde si terminan en vocal, n o s (canción, café).","Llanas: tilde si NO terminan en vocal, n o s (árbol, lápiz).","Esdrújulas y sobresdrújulas: siempre (médico, dígamelo).","Hiato con vocal cerrada tónica: tilde siempre (día, baúl, maíz).","Monosílabos sin tilde (fue, dio, vio), salvo diacrítica: él/el, tú/tu, mí/mi, sí/si, té/te, más/mas, dé/de, sé/se.","Desde 2010: «solo» y «este/ese/aquel» sin tilde."]],
+["pun","Puntuación",["Nunca coma entre sujeto y verbo.","Coma para vocativos, incisos y aposiciones explicativas, y antes de «pero, aunque, sino».","Dos puntos: antes de enumeración anunciada, citas textuales y tras saludos de cartas.","Punto y coma: separa elementos que ya llevan comas u oraciones muy relacionadas.","Signos de ¿? y ¡! se abren y se cierran."]],
+["gra","Gramática",["Haber existencial siempre en singular: había, hubo, habrá.","Se venden casas (pasiva refleja: el verbo concuerda).","Dequeísmo: no añadas «de» (pienso que). Queísmo: no lo quites (seguro de que). Prueba con «eso».","Lo/la = complemento directo; le = complemento indirecto.","El sujeto concuerda con el verbo: me gustan LAS FRUTAS."]],
+["sem","Vocabulario y semántica",["Parónimos: se parecen (actitud/aptitud, ratificar/rectificar).","Homófonos: suenan igual (tubo/tuvo, bello/vello, hecho/echo).","Polisemia: una palabra con varios significados (banco).","Denotación = sentido literal; connotación = sentido figurado."]],
+["txt","Comunicación y textos",["Elementos: emisor, receptor, mensaje, canal, código, contexto.","Funciones: expresiva (emociones), apelativa (pide/ordena), referencial (informa), poética (forma bella), fática (mantiene contacto), metalingüística (habla del idioma).","Figuras: metáfora (A es B), símil (A como B), personificación, hipérbole (exageración).","Textos: narrativo cuenta, descriptivo describe, expositivo explica, argumentativo convence."]],
+["coh","Cohesión y coherencia (maestría)",["Coherencia: unidad de tema y lógica global. Cohesión: marcas que enlazan las oraciones.","Anáfora: remite a algo ya dicho (lo, este). Catáfora: anticipa lo que viene (esto: …). Elipsis: omite lo sobreentendido.","Conectores: causa (porque, puesto que), consecuencia (por ende, por lo tanto), oposición (no obstante, sin embargo), adición (además, asimismo).","Para ordenar oraciones: busca la idea general primero y fíjate en los conectores."]],
+["vic","Vicios del lenguaje (maestría)",["Pleonasmo o redundancia: subir arriba, lapso de tiempo.","Anfibología: doble sentido por el mal orden de las palabras.","Barbarismo: error en la forma de una palabra (haiga, nadien).","Solecismo: error de construcción o concordancia (hubieron, detrás mío).","Impropiedad: usar una palabra con un significado que no tiene (detentar por ostentar).","Extranjerismo innecesario: meeting → reunión."]],
+["lec","Comprensión lectora",["Lee primero las preguntas y luego el texto.","La idea principal resume TODO el texto, no un detalle.","Para el vocabulario en contexto, sustituye la palabra por cada opción.","Inferir es deducir lo que el texto no dice literalmente pero se desprende de él.","Responde con lo que dice el texto, no con tu opinión."]]];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L="ABCD";
+const K="poma-es-v1";
+let S={hist:[],st:{},cur:null};
+try{const d=JSON.parse(localStorage.getItem(K));if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const cfg={lvl:"all",mode:"sim",n:"20",topics:new Set(Object.keys(T))};
+let E=null,view="home",tick=null,resRec=null,resF="all",dlgFn=null;
+const inL=q=>cfg.lvl==="all"||q.l===cfg.lvl;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const pct=(c,n)=>n?Math.round(c/n*100):0;
+
+const show=v=>{view=v;for(const s of["home","exam","res","hist","err","guide"])$(s).hidden=s!==v;
+document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+$("navExam").hidden=!(E&&!E.done);
+if(v==="home")renderHome();if(v==="hist")renderHist();if(v==="err")renderErr();if(v==="exam")renderQ();
+scrollTo(0,0)};
+
+const errIds=()=>Object.keys(S.st).filter(k=>S.st[k].w&&QI[k]);
+const renderHome=()=>{
+$("kQ").textContent=Q.length;$("kE").textContent=S.hist.length;
+const sc=S.hist.map(h=>pct(h.c,h.ids.length));
+$("kA").textContent=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length)+"%":"–";
+$("kB").textContent=sc.length?Math.max(...sc)+"%":"–";
+$("errN").textContent=errIds().length;
+$("sT").innerHTML=Object.keys(T).map(k=>{const n=Q.filter(q=>q.t===k&&inL(q)).length;return n?`<button data-act="tog" data-val="${k}" aria-pressed="${cfg.topics.has(k)}">${T[k]} · ${n}</button>`:""}).join("");
+const pool=Q.filter(q=>cfg.topics.has(q.t)&&inL(q)).length;
+$("poolInfo").textContent=pool+" preguntas disponibles con estos temas";
+$("resume").innerHTML=E&&!E.done?`<div class="resume"><span>Tienes una prueba sin terminar (${E.ans.filter(a=>a>-1).length}/${E.ids.length} respondidas).</span><button class="btn" data-act="go" data-v="exam">Continuar</button><button class="btn" data-act="discard" style="background:transparent;color:#fff;border:1px solid #fff">Descartar</button></div>`:"";
+$("mast").innerHTML=Object.keys(T).map(k=>{let n=0,c=0;for(const q of Q)if(q.t===k&&S.st[q.id]){n+=S.st[q.id].n;c+=S.st[q.id].c}
+const tot=Q.filter(q=>q.t===k).length;return`<div class="card" style="padding:14px"><div class="tp"><b>${T[k]}</b><small>${n?pct(c,n)+"% de aciertos":"sin datos"} · ${tot} preg.</small></div><div class="bar"><i style="width:${n?pct(c,n):0}%"></i></div></div>`}).join("")};
+
+const begin=(ids,mode,timed)=>{
+E={mode,ids,perm:ids.map(id=>shuffle([0,1,2,3].slice(0,QI[id].o.length))),ans:ids.map(()=>-1),flag:ids.map(()=>false),i:0,el:0,lim:timed?ids.length*60:0,done:false};
+S.cur=E;save();startTick();show("exam")};
+const startTick=()=>{clearInterval(tick);tick=setInterval(()=>{if(!E||E.done||view!=="exam")return;E.el++;updTime();if(E.el%5===0){S.cur=E;save()}if(E.lim&&E.el>=E.lim)finish()},1000)};
+const updTime=()=>{const t=$("eTime");if(E.lim){const r=E.lim-E.el;t.textContent="⏱ "+fmt(r);t.classList.toggle("low",r<60)}else{t.textContent=fmt(E.el);t.classList.remove("low")}};
+
+const renderQ=()=>{if(!E)return;const id=E.ids[E.i],q=QI[id],a=E.ans[E.i],pra=E.mode==="pra",lock=pra&&a>-1;
+$("eInfo").textContent=`Pregunta ${E.i+1} de ${E.ids.length} · ${E.mode==="sim"?"Simulacro":"Práctica"}`;
+$("eProg").style.width=pct(E.ans.filter(x=>x>-1).length,E.ids.length)+"%";updTime();
+let h=`<span class="tag">${T[q.t]}</span>${q.l==="m"?' <span class="tag mtag">Maestría</span>':""}`;
+if(q.p)h+=`<details class="psg" open><summary>Lee el texto: ${esc(P[q.p][0])}</summary><p>${esc(P[q.p][1])}</p></details>`;
+h+=`<div class="qt">${esc(q.q)}</div><div class="opts">`+E.perm[E.i].map((o,k)=>{let c="";
+if(lock){if(o===q.a)c="right";else if(o===a)c="wrong"}else if(o===a)c="sel";
+return`<button class="opt ${c}" data-act="pick" data-val="${o}" ${lock?"disabled":""}><span>${L[k]}</span>${esc(q.o[o])}</button>`}).join("")+"</div>";
+if(lock){const ok=a===q.a;h+=`<div class="fb ${ok?"ok":"bad"}"><b>${ok?"¡Correcto!":"Incorrecto. La respuesta es: "+esc(q.o[q.a])}</b>${esc(q.e)}</div>`}
+$("eQ").innerHTML=h;
+$("flagBtn").textContent=E.flag[E.i]?"Quitar marca":"Marcar para revisar";
+$("nextBtn").textContent=E.i===E.ids.length-1?"Terminar →":"Siguiente →";
+$("eGrid").innerHTML=E.ids.map((qid,k)=>{let c=E.ans[k]>-1?(pra?(E.ans[k]===QI[qid].a?"g-ok":"g-bad"):"ans"):"";
+return`<button data-act="jump" data-val="${k}" class="${c} ${k===E.i?"cur":""} ${E.flag[k]?"fl":""}" aria-label="Pregunta ${k+1}">${k+1}</button>`}).join("")};
+
+const pick=o=>{if(E.mode==="pra"&&E.ans[E.i]>-1)return;E.ans[E.i]=o;S.cur=E;save();renderQ();
+if(E.mode==="sim"&&E.i<E.ids.length-1)setTimeout(()=>{if(E&&!E.done&&view==="exam"){E.i++;renderQ()}},250)};
+
+const finish=()=>{if(!E||E.done)return;E.done=true;clearInterval(tick);
+let c=0;E.ids.forEach((id,k)=>{const q=QI[id],a=E.ans[k],st=S.st[id]||(S.st[id]={n:0,c:0,w:false});
+if(a>-1){st.n++;if(a===q.a){st.c++;st.w=false;c++}else st.w=true}else st.w=true});
+const rec={d:Date.now(),m:E.mode,ids:E.ids,perm:E.perm,ans:E.ans,flag:E.flag,s:E.el,c};
+S.hist.unshift(rec);if(S.hist.length>100)S.hist.length=100;S.cur=null;E=null;save();showRes(rec)};
+
+const showRes=rec=>{resRec=rec;resF="all";const n=rec.ids.length,p=pct(rec.c,n);
+$("rRing").style.setProperty("--p",p);$("rPct").textContent=p+"%";
+$("rTitle").textContent=p>=80?"¡Dominio sólido!":p>=60?"Vas bien, sigue afinando":"Toca reforzar";
+const bl=rec.ans.filter(a=>a<0).length;
+$("rSub").textContent=`${rec.c} de ${n} correctas · ${n-rec.c-bl} incorrectas · ${bl} en blanco · ${fmt(rec.s)} min · ${new Date(rec.d).toLocaleString("es-DO",{dateStyle:"medium",timeStyle:"short"})}`;
+const by={};rec.ids.forEach((id,k)=>{const t=QI[id]?.t;if(!t)return;by[t]=by[t]||[0,0];by[t][1]++;if(rec.ans[k]===QI[id].a)by[t][0]++});
+$("rTopics").innerHTML=Object.keys(by).sort((a,b)=>pct(...by[a])-pct(...by[b])).map(t=>`<div><div class="tp"><span>${T[t]}</span><span>${by[t][0]}/${by[t][1]}</span></div><div class="bar"><i style="width:${pct(...by[t])}%"></i></div></div>`).join("");
+$("rRetry").hidden=rec.c===n;
+document.querySelectorAll("#rF button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.val==="all"));
+renderRev();show("res")};
+
+const renderRev=()=>{const r=resRec;const items=r.ids.map((id,k)=>{const q=QI[id];if(!q)return"";const a=r.ans[k],ok=a===q.a,st=a<0?"skip":ok?"ok":"bad";
+if(resF==="bad"&&ok||resF==="ok"&&!ok||resF==="fl"&&!r.flag[k])return"";
+return`<article class="card rv ${st}"><div class="rh"><span>#${k+1} · ${T[q.t]}${q.l==="m"?" · Maestría":""}${r.flag[k]?" · marcada":""}</span><b>${a<0?"Sin responder":ok?"Correcta":"Incorrecta"}</b></div>
+${q.p?`<details class="psg"><summary>Ver texto: ${esc(P[q.p][0])}</summary><p>${esc(P[q.p][1])}</p></details>`:""}
+<div class="qt">${esc(q.q)}</div><ul>${r.perm[k].map((o,j)=>`<li class="${o===q.a?"right":o===a?"wrong":""}">${L[j]}) ${esc(q.o[o])}${o===q.a?"<small>✓ correcta</small>":o===a?"<small>✗ tu respuesta</small>":""}</li>`).join("")}</ul>
+<p class="ex"><b>Por qué:</b> ${esc(q.e)}</p></article>`}).join("");
+$("rList").innerHTML=items||`<p class="empty">No hay preguntas en este filtro.</p>`};
+
+const renderHist=()=>{const h=S.hist;if(!h.length){$("hBody").innerHTML=`<p class="empty">Aún no has hecho pruebas. Tus resultados aparecerán aquí.</p>`;return}
+const last=h.slice(0,20).reverse();
+$("hBody").innerHTML=`<p style="color:var(--mut);margin:0">Evolución de tus últimas ${last.length} pruebas</p><div class="trend">${last.map((r,i)=>{const p=pct(r.c,r.ids.length);return`<i class="${i===last.length-1?"hi":""}" style="height:${Math.max(p,3)}%"><span>${p}</span></i>`}).join("")}</div>
+<table class="stack"><thead><tr><th>Fecha</th><th>Modo</th><th>Resultado</th><th>Tiempo</th><th></th></tr></thead><tbody>${h.map((r,i)=>`<tr><td>${new Date(r.d).toLocaleString("es-DO",{dateStyle:"medium",timeStyle:"short"})}</td><td>${r.m==="sim"?"Simulacro":"Práctica"}</td><td><b>${pct(r.c,r.ids.length)}%</b> (${r.c}/${r.ids.length})</td><td>${fmt(r.s)}</td><td><button class="btn" data-act="openH" data-val="${i}">Revisar</button></td></tr>`).join("")}</tbody></table>`};
+
+const renderErr=()=>{const ids=errIds();$("errN").textContent=ids.length;
+if(!ids.length){$("eBody").innerHTML=`<p class="empty">No tienes errores pendientes. ¡Buen trabajo!</p>`;return}
+const by={};ids.forEach(id=>{const t=QI[id].t;by[t]=(by[t]||0)+1});
+$("eBody").innerHTML=`<div class="row"><button class="btn pri" data-act="practErr">Practicar mis ${ids.length} errores</button><span style="color:var(--mut)">${Object.keys(by).map(t=>T[t]+": "+by[t]).join(" · ")}</span></div>
+<div class="elist">${ids.map(id=>{const q=QI[id];return`<div><small>${T[q.t]}</small>${esc(q.q)}<br><small>Respuesta: <b>${esc(q.o[q.a])}</b> — ${esc(q.e)}</small></div>`}).join("")}</div>`};
+
+$("gBody").innerHTML=G.map(([k,t,l])=>`<div class="card"><h3>${t}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="btn" data-act="pracT" data-val="${k}">Practicar ${t.toLowerCase()} (${Q.filter(q=>q.t===k).length})</button></div>`).join("");
+
+const ask=(t,m,yes,fn)=>{$("dT").textContent=t;$("dM").textContent=m;$("dY").textContent=yes;dlgFn=fn;$("dlg").showModal()};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.val;
+if(a==="go")show(b.dataset.v);
+else if(a==="seg"){cfg[b.dataset.k]=v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(b.dataset.k==="lvl")renderHome()}
+else if(a==="tog"){cfg.topics.has(v)?cfg.topics.delete(v):cfg.topics.add(v);renderHome()}
+else if(a==="allT"){if(cfg.topics.size===Object.keys(T).length)cfg.topics.clear();else Object.keys(T).forEach(k=>cfg.topics.add(k));renderHome()}
+else if(a==="start"){let pool=shuffle(Q.filter(q=>cfg.topics.has(q.t)&&inL(q)));if(!pool.length){ask("Elige al menos un tema","Selecciona uno o más temas para armar la prueba.","Entendido",null);return}
+if($("optNew").checked)pool.sort((x,y)=>(S.st[x.id]?.n||0)-(S.st[y.id]?.n||0));
+const go=()=>begin(pool.slice(0,+cfg.n).map(q=>q.id),cfg.mode,$("optTime").checked);
+if(E&&!E.done)ask("¿Empezar otra prueba?","Se descartará la prueba que tienes sin terminar.","Empezar nueva",go);else go()}
+else if(a==="discard")ask("¿Descartar la prueba?","Se perderán las respuestas de la prueba sin terminar.","Descartar",()=>{E=null;S.cur=null;save();clearInterval(tick);renderHome();$("navExam").hidden=true})
+else if(a==="pick")pick(+v);
+else if(a==="prev"){if(E.i>0){E.i--;renderQ()}}
+else if(a==="next"){if(E.i<E.ids.length-1){E.i++;renderQ()}else askFin()}
+else if(a==="jump"){E.i=+v;renderQ()}
+else if(a==="flag"){E.flag[E.i]=!E.flag[E.i];renderQ()}
+else if(a==="askFinish")askFin();
+else if(a==="rf"){resF=v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderRev()}
+else if(a==="retryWrong"){const ids=resRec.ids.filter((id,k)=>QI[id]&&resRec.ans[k]!==QI[id].a);begin(shuffle(ids),"pra",false)}
+else if(a==="openH")showRes(S.hist[+v]);
+else if(a==="askClear")ask("¿Borrar el historial?","Se eliminarán todas tus pruebas y estadísticas guardadas en este navegador. No se puede deshacer.","Borrar todo",()=>{S.hist=[];S.st={};save();renderHist();$("errN").textContent=0});
+else if(a==="practErr")begin(shuffle(errIds()),"pra",false);
+else if(a==="pracT"){const ids=shuffle(Q.filter(q=>q.t===v).map(q=>q.id));const go=()=>begin(ids,"pra",false);if(E&&!E.done)ask("¿Empezar otra prueba?","Se descartará la prueba sin terminar.","Empezar",go);else go()}
+else if(a==="dNo"){$("dlg").close()}
+else if(a==="dYes"){$("dlg").close();const f=dlgFn;dlgFn=null;f&&f()}});
+
+const askFin=()=>{const bl=E.ans.filter(a=>a<0).length,fl=E.flag.filter(Boolean).length;
+ask("¿Terminar la prueba?",(bl?`Te quedan ${bl} preguntas sin responder. `:"Respondiste todas. ")+(fl?`Tienes ${fl} marcadas para revisar.`:""),"Terminar y corregir",finish)};
+
+document.addEventListener("keydown",e=>{if(view!=="exam"||!E||$("dlg").open||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+let n="1234".indexOf(k);if(n<0)n="abcd".indexOf(k);
+if(n>-1&&n<E.perm[E.i].length){pick(E.perm[E.i][n]);e.preventDefault()}
+else if(k==="arrowright"&&E.i<E.ids.length-1){E.i++;renderQ()}
+else if(k==="arrowleft"&&E.i>0){E.i--;renderQ()}
+else if(k==="m"){E.flag[E.i]=!E.flag[E.i];renderQ()}});
+
+addEventListener("claude:export",e=>e.detail.setRows("#gBody",Q.map(q=>({Tema:T[q.t],Pregunta:q.q,Opciones:q.o.join(" | "),Respuesta:q.o[q.a],Explicación:q.e}))));
+
+const H=window.claude?.hot;
+H?.snapshot?.(()=>({E,view}));
+const boot=d=>{const c=d&&d.E||S.cur;if(c&&!c.done&&Array.isArray(c.ids)&&c.ids.every(id=>QI[id])){E=c;startTick();show(d&&d.view==="exam"?"exam":"home")}else{S.cur=null;show("home")}};
+H?.ready?H.ready(boot):boot(H?.data??{});
+}
+</script>
+</body>
+</html>
